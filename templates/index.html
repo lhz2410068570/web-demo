@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="一个可以保存文字和附件的 SQLite 部署练习。">
+  <title>资料簿</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="workspace">
+    <header class="page-header">
+      <div class="brand-mark" aria-hidden="true"><span></span></div>
+      <div>
+        <h1>资料簿</h1>
+        <p>把文字和附件存进 SQLite，随时查看和下载。</p>
+      </div>
+    </header>
+
+    <div class="panels">
+      <section class="card" aria-labelledby="new-heading">
+        <h2 id="new-heading">新增记录</h2>
+        {% if error %}<p class="feedback error" role="alert">{{ error }}</p>{% endif %}
+        <form action="{{ url_for('save_record') }}" method="post" enctype="multipart/form-data">
+          <div class="field">
+            <label for="title">标题 <small>必填</small></label>
+            <input id="title" name="title" type="text" maxlength="80" required value="{{ title }}" placeholder="例如：第一次部署测试">
+          </div>
+          <div class="field">
+            <label for="note">备注 <small>选填</small></label>
+            <textarea id="note" name="note" rows="4" maxlength="1000" placeholder="写下需要保存的内容">{{ note }}</textarea>
+          </div>
+          <div class="field">
+            <label for="attachment">附件 <small>选填</small></label>
+            <input id="attachment" name="attachment" type="file" aria-describedby="attachment-hint">
+            <p id="attachment-hint" class="hint">最多上传一个文件，大小不超过 5 MB。</p>
+          </div>
+          <button type="submit">保存记录</button>
+        </form>
+      </section>
+
+      <section class="card" id="records" aria-labelledby="records-heading">
+        <div class="section-header">
+          <h2 id="records-heading">已保存记录</h2>
+          <span class="record-count">{{ records|length }} 条</span>
+        </div>
+        {% if saved %}<p class="feedback success" role="status">记录已保存。</p>{% endif %}
+        {% if records %}
+          <ol class="records">
+          {% for record in records %}
+            <li class="record">
+              <h3>{{ record.title }}</h3>
+              <p class="record-time">{{ record.display_time }} <span>UTC+8</span></p>
+              {% if record.note %}<p class="note">{{ record.note }}</p>{% endif %}
+              {% if record.filename is not none %}
+                <div class="attachment">
+                  <span>{{ record.filename }}<small>{{ record.file_size|filesizeformat }}</small></span>
+                  <a href="{{ url_for('download_attachment', record_id=record.id) }}" aria-label="下载 {{ record.filename }}">下载</a>
+                </div>
+              {% endif %}
+            </li>
+          {% endfor %}
+          </ol>
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true"><span></span></div>
+            <h3>还没有记录</h3>
+            <p>保存第一条记录后，它会出现在这里。</p>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Local Python environment and caches
+.venv/
+.local-deps/
+__pycache__/
+*.py[cod]
+
+# Runtime database and SQLite backups
+data/
+*.sqlite3
+*.sqlite3-*
